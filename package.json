@@ -1,0 +1,19 @@
+{
+  "name": "kakao-channel-dashboard",
+  "version": "1.0.0",
+  "description": "카카오톡 채널 관리자센터 1:1 채팅 고객응대 현황판 (읽기 전용)",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "login": "node --env-file-if-exists=.env src/collector/login.js",
+    "collect": "node --env-file-if-exists=.env src/collector/collect.js",
+    "inspect": "node --env-file-if-exists=.env src/collector/inspect.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "playwright": "^1.49.0"
+  }
+}

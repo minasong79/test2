@@ -1,0 +1,23 @@
+{
+  "_notice": "아래 선택자는 '추정값'입니다. 카카오 관리자센터 화면 구조는 비공개라 실제 채널에서 `npm run inspect` 로 구조를 확인하고 이 파일을 맞춰야 합니다. README의 '선택자 보정' 참고.",
+  "loginUrlPatterns": ["accounts\\.kakao\\.com", "/login"],
+  "twoFactorUrlPatterns": ["/twofactor", "/2fa", "auth/verify", "tiara\\.kakao.*verify"],
+  "twoFactorTextPatterns": ["추가\\s*인증", "2단계\\s*인증", "인증번호", "카카오톡으로\\s*인증", "본인\\s*확인"],
+  "listContainer": "ul.list_chat",
+  "row": "ul.list_chat > li",
+  "time": ".txt_time",
+  "status": ".txt_status",
+  "unread": ".badge_unread",
+  "rowId": "a",
+  "rowIdAttr": "href",
+  "scrollContainer": null,
+  "nextButton": null,
+  "settleMs": 900,
+  "maxRounds": 3000,
+  "statusRules": {
+    "unanswered": "미답변|답변\\s*필요|답변하지",
+    "answered": "답변\\s*완료|답변함|답변\\s*했",
+    "done": "상담\\s*완료|완료|종료"
+  },
+  "pageCounts": {}
+}
