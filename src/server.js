@@ -52,7 +52,7 @@ export function createApp({ dataDir, allowAnyUrl = false, jobsFactory } = {}) {
   app.put('/api/settings', wrap((req) => { try { return appState.saveSettings(req.body || {}); } catch (e) { throw Object.assign(e, { code: 400 }); } }));
   app.get('/api/status', wrap(() => {
     const s = appState.state(), j = jobs().status;
-    return { running: j.running, message: j.message, halted: s.halted, lastResult: s.lastResult, runsToday: appState.runsToday(), maxRuns: 3, today: kstDateString() };
+    return { running: j.running, message: j.message, halted: s.halted, lastResult: s.lastResult, runsToday: appState.runsToday(), maxRuns: 3, today: kstDateString(), channelName: appState.activeChannel()?.name || null };
   }));
   const action = (name) => wrap(async () => {
     const j = jobs();

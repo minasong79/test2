@@ -14,7 +14,7 @@
 
 ## 설치 (Windows 10/11 64bit)
 
-1. `KakaoChannelBoard-Setup-1.0.1.exe` 실행 → 설치 위치 선택 → 설치 (관리자 권한 불필요, 사용자별 설치)
+1. `KakaoChannelBoard-Setup-1.0.2.exe` 실행 → 설치 위치 선택 → 설치 (관리자 권한 불필요, 사용자별 설치)
 2. PC에 **Microsoft Edge**(Windows 기본 포함) 또는 Chrome이 있어야 합니다. 앱이 이 브라우저로 관리자센터를 엽니다(별도 다운로드 없음).
 3. 서명되지 않은 설치 파일이라 Windows SmartScreen 경고가 뜰 수 있습니다("추가 정보 → 실행").
 4. 제거: 설정 > 앱 > "카카오 채널 현황판". 수집 데이터는 `%APPDATA%\KakaoChannelBoard\data` 에 남으므로, 완전 삭제하려면 이 폴더를 지우세요.
@@ -62,5 +62,5 @@ npm install
 npm test                 # 단위 + 모의 관리자센터 테스트 (CHROMIUM_PATH=/path/to/chromium 로 브라우저 지정 가능)
 npm start                # 브라우저로 http://127.0.0.1:3000 (DATA_DIR 로 저장 폴더 지정)
 npm run app              # Electron 개발 실행
-npm run dist:win         # Windows 설치 파일 (dist/KakaoChannelBoard-Setup-1.0.1.exe), makensis 필요
+npm run dist:win         # Windows 설치 파일 (dist/KakaoChannelBoard-Setup-1.0.2.exe), makensis 필요
 ```

@@ -1,6 +1,6 @@
 {
   "name": "kakao-channel-dashboard",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "카카오톡 채널 관리자센터 고객응대 현황판 (읽기 전용 · 데이터는 이 PC에만 저장)",
   "type": "module",
   "private": true,
