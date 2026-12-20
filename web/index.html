@@ -5,114 +5,181 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>카카오톡 채널 고객응대 현황판</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1c1f24; --mute:#6b7280; --line:#e5e7eb; --warn:#c2410c; --warnbg:#fff1e8; --up:#b91c1c; --down:#15803d; }
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1c1f24; --mute:#6b7280; --line:#e5e7eb; --warn:#c2410c; --warnbg:#fff1e8; --up:#b91c1c; --down:#15803d; --acc:#ea580c; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
-  main { max-width:960px; margin:0 auto; padding:24px 16px 56px; }
-  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:16px; }
-  h1 { font-size:20px; margin:0; } h2 { font-size:16px; margin:28px 0 10px; }
-  .meta { color:var(--mute); font-size:13px; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
+  nav { display:flex; gap:4px; padding:10px 16px 0; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; align-items:flex-end; }
+  nav .brand { font-weight:700; margin-right:18px; padding-bottom:10px; }
+  nav button { border:0; background:none; padding:10px 14px; font:inherit; color:var(--mute); cursor:pointer; border-bottom:3px solid transparent; }
+  nav button.on { color:var(--ink); border-color:var(--acc); font-weight:600; }
+  main { max-width:980px; margin:0 auto; padding:20px 16px 56px; }
+  h2 { font-size:16px; margin:26px 0 10px; } .meta { color:var(--mute); font-size:13px; font-weight:400; }
   .banner { padding:10px 14px; border-radius:8px; margin-bottom:12px; font-size:14px; background:var(--warnbg); color:var(--warn); border:1px solid #fdc9a8; }
+  .banner.stop { background:#fee2e2; color:#991b1b; border-color:#fca5a5; font-weight:600; }
   .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
-  .card .label { color:var(--mute); font-size:13px; }
-  .card .num { font-size:34px; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .card .label { color:var(--mute); font-size:13px; } .card .num { font-size:32px; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums; }
   .card.hot { border-color:#f59e6b; box-shadow:0 0 0 2px var(--warnbg); }
-  .delta { font-size:13px; margin-top:2px; color:var(--mute); }
-  .delta.up { color:var(--up); font-weight:600; } .delta.down { color:var(--down); font-weight:600; }
+  .delta { font-size:13px; margin-top:2px; color:var(--mute); } .delta.up { color:var(--up); font-weight:600; } .delta.down { color:var(--down); font-weight:600; }
   table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
   th,td { text-align:left; padding:9px 14px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
-  th { font-size:12px; color:var(--mute); background:#fafafa; font-weight:600; }
-  tr:last-child td { border-bottom:0; }
+  th { font-size:12px; color:var(--mute); background:#fafafa; font-weight:600; } tr:last-child td { border-bottom:0; }
   tr.late td { background:var(--warnbg); color:var(--warn); font-weight:600; }
-  .pill { font-size:12px; padding:1px 8px; border-radius:99px; background:#eef2ff; color:#3730a3; }
-  tr.late .pill { background:#ffd9c2; color:var(--warn); }
+  .pill { font-size:12px; padding:1px 8px; border-radius:99px; background:#eef2ff; color:#3730a3; margin-right:4px; display:inline-block; }
+  .pill.r { background:#fee2e2; color:#991b1b; } .pill.o { background:#ffedd5; color:#9a3412; }
   .empty { padding:24px; text-align:center; color:var(--mute); background:var(--card); border:1px solid var(--line); border-radius:12px; }
-  .trend { display:flex; align-items:flex-end; gap:4px; height:80px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px 6px; }
-  .trend div { flex:1; background:#fbbf93; min-width:4px; border-radius:3px 3px 0 0; position:relative; }
-  .trend div:last-child { background:#ea580c; }
-  .recon { font-size:13px; color:var(--mute); margin-top:8px; }
-  .recon.bad { color:var(--warn); }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .bars { display:flex; align-items:flex-end; gap:3px; height:140px; padding-top:8px; }
+  .bars .b { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; min-width:6px; font-size:10px; color:var(--mute); }
+  .bars .b i { display:block; width:100%; background:#fbbf93; border-radius:3px 3px 0 0; min-height:2px; } .bars .b span { margin-top:3px; white-space:nowrap; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; }
+  .seg button { border:0; background:none; padding:6px 14px; font:inherit; cursor:pointer; } .seg button.on { background:var(--ink); color:#fff; }
+  .heat { display:grid; grid-template-columns:28px repeat(24,1fr); gap:2px; font-size:10px; color:var(--mute); }
+  .heat div.c { height:16px; border-radius:2px; background:#f3f4f6; }
+  .ratio { display:grid; grid-template-columns:90px 1fr 70px; gap:8px; align-items:center; margin:6px 0; }
+  .ratio .track { background:#f3f4f6; border-radius:6px; height:14px; } .ratio .track i { display:block; height:100%; background:var(--acc); border-radius:6px; }
+  button.act { font:inherit; padding:7px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; } button.act.pri { background:var(--ink); color:#fff; border-color:var(--ink); } button.act:disabled { opacity:.5; cursor:default; }
+  label { display:block; font-size:13px; color:var(--mute); margin:10px 0 4px; } input,select { font:inherit; padding:6px 10px; border:1px solid var(--line); border-radius:8px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } code { background:#f3f4f6; padding:1px 6px; border-radius:4px; font-size:12px; word-break:break-all; }
+  pre { background:#f3f4f6; padding:10px; border-radius:8px; overflow:auto; font-size:12px; }
 </style>
 </head>
 <body>
+<nav>
+  <div class="brand">카카오 채널 현황판</div>
+  <button data-v="dash" class="on">대시보드</button><button data-v="stats">통계</button><button data-v="analysis">상담 분석</button><button data-v="settings">설정</button>
+</nav>
 <main>
-  <header>
-    <h1>카카오톡 채널 고객응대 현황판</h1>
-    <div class="meta" id="meta">불러오는 중…</div>
-  </header>
   <div id="banners"></div>
-  <section class="cards" id="cards"></section>
-  <div class="recon" id="recon"></div>
-  <h2>미응답 상담 <span class="meta" id="listmeta"></span></h2>
-  <div id="list"></div>
-  <h2>미응답 추이 (최근 30일)</h2>
-  <div class="trend" id="trend"></div>
+  <section id="v-dash"></section><section id="v-stats" hidden></section><section id="v-analysis" hidden></section><section id="v-settings" hidden></section>
 </main>
 <script>
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KST = { timeZone: 'Asia/Seoul' };
 const fmtDT = (iso) => new Date(iso).toLocaleString('ko-KR', { ...KST, month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false });
+const waited = (ms) => { const m = Math.floor(ms / 60000); if (m < 60) return m + '분'; const h = Math.floor(m / 60); return h < 24 ? `${h}시간 ${m % 60}분` : `${Math.floor(h / 24)}일 ${h % 24}시간`; };
+const api = async (u, o) => { const r = await fetch(u, o && { ...o, headers: { 'content-type': 'application/json' }, body: o.body && JSON.stringify(o.body) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; };
 const KO = { total:'총 문의', unread:'읽지 않음', unanswered:'미응답', answered:'답변 완료', done:'완료' };
-const todayKst = () => new Date().toLocaleDateString('sv-SE', KST);
-function waited(ms) {
-  const m = Math.floor(ms / 60000);
-  if (m < 60) return m + '분';
-  const h = Math.floor(m / 60);
-  return h < 24 ? `${h}시간 ${m % 60}분` : `${Math.floor(h / 24)}일 ${h % 24}시간`;
-}
-function delta(cur, prev, key, prevDate) {
-  if (!prev) return '<div class="delta">전일 기록 없음</div>';
-  const d = cur.counts[key] - prev.counts[key];
-  const label = prevDate.slice(5).replace('-', '/') + ' 대비';
-  if (d === 0) return `<div class="delta">${label} 변동 없음</div>`;
-  const cls = key === 'unanswered' ? (d > 0 ? 'up' : 'down') : '';
-  return `<div class="delta ${cls}">${label} ${d > 0 ? '▲ +' : '▼ '}${d}</div>`;
-}
-async function load() {
-  const res = await fetch('/api/summary');
-  const { latest, previous, history } = await res.json();
-  const banners = [];
-  if (!latest) {
-    $('meta').textContent = '아직 수집된 데이터가 없습니다';
-    $('cards').innerHTML = ''; $('list').innerHTML = '<div class="empty">수집 스크립트를 실행하면 여기에 표시됩니다. (README 참고)</div>';
-    return;
-  }
-  const c = latest.counts;
-  $('meta').textContent = `기준일 ${latest.date} · 수집 ${fmtDT(latest.collectedAt)}`;
-  if (latest.date !== todayKst()) banners.push(`⚠ 오늘 수집 기록이 없습니다. 마지막 수집은 ${latest.date} 입니다. 로그인이 풀렸거나 추가인증이 필요할 수 있습니다 (수집 PC에서 npm run login).`);
-  else if (Date.now() - Date.parse(latest.collectedAt) > 6 * 3600e3) banners.push(`⚠ 마지막 수집이 ${waited(Date.now() - Date.parse(latest.collectedAt))} 전입니다.`);
-  if (c.unknown) banners.push(`⚠ 상태를 분류하지 못한 상담이 ${c.unknown}건 있습니다. 집계가 실제와 다를 수 있습니다.`);
-  $('banners').innerHTML = banners.map((b) => `<div class="banner">${esc(b)}</div>`).join('');
+let view = 'dash', period = { stats: 'today', analysis: 'today' };
 
-  const defs = [['total','총 문의'],['unread','읽지 않음'],['unanswered','미응답'],['answered','답변 완료'],['done','완료']];
-  $('cards').innerHTML = defs.map(([k, l]) =>
-    `<div class="card ${k === 'unanswered' && c[k] ? 'hot' : ''}"><div class="label">${l}</div><div class="num">${c[k]}</div>${delta(latest, previous, k, previous?.date || '')}</div>`).join('');
+document.querySelectorAll('nav button').forEach((b) => b.onclick = () => show(b.dataset.v));
+function show(v) {
+  view = v;
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  ['dash','stats','analysis','settings'].forEach((x) => $('#v-' + x).hidden = x !== v);
+  render();
+}
+const seg = (name) => `<div class="seg">${[['today','오늘'],['week','이번 주'],['month','이번 달']].map(([k,l]) => `<button class="${period[name] === k ? 'on' : ''}" onclick="period.${name}='${k}';render()">${l}</button>`).join('')}</div>`;
 
+async function banners() {
+  const s = await api('/api/status'), out = [];
+  if (s.halted) out.push(`<div class="banner stop">⛔ 이상 접속 경고로 수집이 중단되었습니다 (${esc(fmtDT(s.halted.at))}). ${esc(s.halted.reason)} — 관리자센터를 직접 확인한 뒤 [설정]에서 중단을 해제하세요.</div>`);
+  const r = s.lastResult;
+  if (r && !r.ok && !s.halted) out.push(`<div class="banner">⚠ 마지막 수집 실패: ${esc(r.message)}</div>`);
+  if (s.running) out.push(`<div class="banner">진행 중: ${esc(s.running)} ${esc(s.message || '')}</div>`);
+  $('#banners').innerHTML = out.join('');
+  return s;
+}
+
+async function renderDash() {
+  const { latest, previous, history } = await api('/api/summary');
+  const el = $('#v-dash');
+  if (!latest) { el.innerHTML = '<div class="empty">아직 수집된 데이터가 없습니다. [설정]에서 채널을 추가하고 로그인한 뒤 수집을 실행하세요.</div>'; return; }
+  const c = latest.counts, now = Date.now();
+  const delta = (k) => { if (!previous) return '<div class="delta">전일 기록 없음</div>'; const d = c[k] - previous.counts[k]; const l = previous.date.slice(5).replace('-','/') + ' 대비';
+    return d === 0 ? `<div class="delta">${l} 변동 없음</div>` : `<div class="delta ${k === 'unanswered' ? (d > 0 ? 'up' : 'down') : ''}">${l} ${d > 0 ? '▲ +' : '▼ '}${d}</div>`; };
+  const list = latest.unansweredList, late = list.filter((x) => x.lastMessageAt && now - Date.parse(x.lastMessageAt) > 86400e3).length;
   const r = latest.reconcile;
-  $('recon').className = 'recon' + (r && r.checked && !r.ok ? ' bad' : '');
-  $('recon').textContent = !r || !r.checked ? '화면 숫자 자동 대조: 미설정'
-    : r.ok ? `화면 숫자 대조: 일치 (${r.items.map((i) => `${KO[i.key] || i.key} ${i.page}`).join(', ')})`
-    : '화면 숫자 대조: 불일치 — ' + r.items.filter((i) => !i.match).map((i) => `${KO[i.key] || i.key} 화면 ${i.page} / 수집 ${i.collected}`).join(', ');
-
-  const now = Date.now();
-  const list = latest.unansweredList;
-  const late = list.filter((x) => x.lastMessageAt && now - Date.parse(x.lastMessageAt) > 86400e3).length;
-  $('listmeta').textContent = `· ${list.length}건 (오래 기다린 순) · 24시간 초과 ${late}건`;
-  $('list').innerHTML = list.length ? `<table><thead><tr><th>#</th><th>마지막 메시지</th><th>대기 시간</th><th>상태</th></tr></thead><tbody>` +
-    list.map((x, i) => {
-      const ms = x.lastMessageAt ? now - Date.parse(x.lastMessageAt) : null;
-      const isLate = ms !== null && ms > 86400e3;
-      return `<tr class="${isLate ? 'late' : ''}"><td>${i + 1}</td><td>${x.lastMessageAt ? fmtDT(x.lastMessageAt) + (x.approx ? ' <span class="meta">(날짜만)</span>' : '') : '시각 확인 불가'}</td>` +
-        `<td>${ms === null ? '-' : (isLate ? '⚠ ' : '') + waited(ms)}</td><td><span class="pill">${x.unread ? '읽지 않음 · ' : ''}미응답</span></td></tr>`;
-    }).join('') + '</tbody></table>' : '<div class="empty">미응답 상담이 없습니다 🎉</div>';
-
-  const max = Math.max(1, ...history.map((h) => h.unanswered));
-  $('trend').innerHTML = history.map((h) => `<div title="${h.date}: ${h.unanswered}건" style="height:${Math.max(4, (h.unanswered / max) * 100)}%"></div>`).join('');
+  el.innerHTML = `<div class="meta" style="margin-bottom:10px">기준일 ${latest.date} · 수집 ${fmtDT(latest.collectedAt)}</div>
+  ${c.unknown ? `<div class="banner">⚠ 상태를 분류하지 못한 상담이 ${c.unknown}건 있습니다. 집계가 실제와 다를 수 있습니다.</div>` : ''}
+  <div class="cards">${Object.keys(KO).map((k) => `<div class="card ${k === 'unanswered' && c[k] ? 'hot' : ''}"><div class="label">${KO[k]}</div><div class="num">${c[k]}</div>${delta(k)}</div>`).join('')}</div>
+  <div class="meta" style="margin-top:8px">${!r || !r.checked ? '화면 숫자 자동 대조: 미설정' : r.ok ? '화면 숫자 대조: 일치 (' + r.items.map((i) => `${KO[i.key] || i.key} ${i.page}`).join(', ') + ')' : '⚠ 화면 숫자 대조: 불일치 — ' + r.items.filter((i) => !i.match).map((i) => `${KO[i.key] || i.key} 화면 ${i.page} / 수집 ${i.collected}`).join(', ')}</div>
+  <h2>미응답 상담 <span class="meta">· ${list.length}건 (오래 기다린 순) · 24시간 초과 ${late}건</span></h2>
+  ${list.length ? `<table><thead><tr><th>#</th><th>마지막 메시지</th><th>대기 시간</th><th>상태</th></tr></thead><tbody>${list.map((x, i) => {
+      const ms = x.lastMessageAt ? now - Date.parse(x.lastMessageAt) : null, isLate = ms !== null && ms > 86400e3;
+      return `<tr class="${isLate ? 'late' : ''}"><td>${i + 1}</td><td>${x.lastMessageAt ? fmtDT(x.lastMessageAt) + (x.approx ? ' <span class="meta">(날짜만)</span>' : '') : '시각 확인 불가'}</td><td>${ms === null ? '-' : (isLate ? '⚠ ' : '') + waited(ms)}</td><td><span class="pill">${x.unread ? '읽지 않음 · ' : ''}미응답</span></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">미응답 상담이 없습니다 🎉</div>'}`;
 }
-load().catch((e) => { $('meta').textContent = '불러오기 실패: ' + e.message; });
-setInterval(() => load().catch(() => {}), 60000);
+
+const fmtSecs = (s) => s == null ? '데이터 없음' : s < 3600 ? Math.round(s / 60) + '분' : `${Math.floor(s / 3600)}시간 ${Math.round((s % 3600) / 60)}분`;
+async function renderStats() {
+  const s = await api('/api/stats?period=' + period.stats), max = Math.max(1, ...s.bars.map((b) => b.count));
+  const hmax = Math.max(1, ...s.heat.flat()), days = '월화수목금토일';
+  const d = s.unansweredDelta;
+  $('#v-stats').innerHTML = `<div class="row" style="justify-content:space-between"><div>${seg('stats')}</div><div class="meta">${s.range.start} ~ ${s.range.end}</div></div>
+  <div class="cards" style="margin-top:14px">
+   <div class="card"><div class="label">기간 문의(대화) 수</div><div class="num">${s.total}</div></div>
+   <div class="card"><div class="label">평균 첫 응답 시간</div><div class="num" style="font-size:24px">${fmtSecs(s.firstResponse.avgSecs)}</div><div class="delta">표본 ${s.firstResponse.samples}건</div></div>
+   <div class="card ${d && d.diff > 0 ? 'hot' : ''}"><div class="label">어제 대비 미응답</div><div class="num">${d ? (d.diff > 0 ? '+' : '') + d.diff : '-'}</div><div class="delta ${d ? (d.diff > 0 ? 'up' : d.diff < 0 ? 'down' : '') : ''}">${d ? `${d.prevDate.slice(5).replace('-','/')} ${d.prev}건 → 오늘 ${d.today}건` : '비교할 기록 없음'}</div></div></div>
+  <h2>${period.stats === 'today' ? '시간대별' : '일별'} 문의량</h2>
+  <div class="box"><div class="bars">${s.bars.map((b) => `<div class="b" title="${b.label}: ${b.count}건">${b.count ? b.count : ''}<i style="height:${(b.count / max) * 100}%"></i><span>${s.bars.length > 24 && +b.label.replace('일','') % 5 !== 0 ? '' : b.label}</span></div>`).join('')}</div></div>
+  <h2>요일·시간대별 문의량</h2>
+  <div class="box"><div class="heat"><div></div>${Array.from({length:24},(_, h) => `<div style="text-align:center">${h % 3 === 0 ? h : ''}</div>`).join('')}
+   ${s.heat.map((row, i) => `<div>${days[i]}</div>${row.map((n, h) => `<div class="c" title="${days[i]} ${h}시: ${n}건" style="${n ? `background:rgba(234,88,12,${0.15 + 0.85 * n / hmax})` : ''}"></div>`).join('')}`).join('')}</div></div>
+  <p class="meta">문의량은 상담의 '마지막 메시지 시각' 기준입니다. 첫 응답 시간은 미응답으로 관측된 상담이 이후 수집에서 답변됨으로 바뀐 경우만 계산하므로 수집 간격만큼 오차가 있습니다.</p>`;
+}
+
+async function renderAnalysis() {
+  const a = await api('/api/analysis?period=' + period.analysis), tot = a.topics.reduce((x, t) => x + t.count, 0) || 1;
+  const at = a.attention;
+  $('#v-analysis').innerHTML = `<div class="row" style="justify-content:space-between">${seg('analysis')}<div class="meta">분석 ${a.analyzed}건${a.unlabeled ? ` · 미분류 ${a.unlabeled}건(미응답으로 관측되지 않은 상담)` : ''}</div></div>
+  ${!a.analyzed ? '<div class="banner" style="margin-top:12px">분석 데이터가 없습니다. 설정에서 미리보기 선택자(preview)를 지정하면 미응답 상담의 문의 유형이 분류됩니다.</div>' : ''}
+  <h2>문의 유형 비율</h2><div class="box">${a.topics.map((t) => `<div class="ratio"><div>${t.topic}</div><div class="track"><i style="width:${(t.count / tot) * 100}%"></i></div><div style="text-align:right">${Math.round((t.count / tot) * 100)}% · ${t.count}</div></div>`).join('')}</div>
+  <h2>자주 묻는 질문 TOP 10</h2>${a.faq.length ? `<table><thead><tr><th>#</th><th>질문</th><th>건수</th></tr></thead><tbody>${a.faq.map((f, i) => `<tr><td>${i + 1}</td><td>${esc(f.question)}</td><td>${f.count}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">집계된 질문이 없습니다</div>'}
+  <h2>주의 대화 <span class="meta">· 불만 ${at.complaint} · 급함 ${at.urgent} · 장기 미응답 ${at.longWait}</span></h2>
+  ${at.items.length ? `<table><thead><tr><th>마지막 메시지</th><th>유형</th><th>주의 사유</th></tr></thead><tbody>${at.items.map((i) => `<tr><td>${i.lastMessageAt ? fmtDT(i.lastMessageAt) : '-'}</td><td>${esc(i.topic || '-')}</td><td>${i.reasons.map((r) => `<span class="pill ${r === '불만' ? 'r' : 'o'}">${r}</span>`).join('')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">주의가 필요한 대화가 없습니다</div>'}
+  <p class="meta">고객 이름·연락처 등 개인정보는 분석 전에 가려지고, 대화 원문은 저장되지 않습니다. 이 화면에는 분류 결과와 시각만 표시됩니다.</p>`;
+}
+
+async function renderSettings() {
+  const [{ settings: s, dataDir, selectorsFile, analysisEnabled }, st] = await Promise.all([api('/api/settings'), api('/api/status')]);
+  const act = (n, label, cls = '') => `<button class="act ${cls}" onclick="doAction('${n}')" ${st.running ? 'disabled' : ''}>${label}</button>`;
+  $('#v-settings').innerHTML = `
+  <h2>채널</h2><div class="box">
+    <label>사용할 채널</label>
+    <div class="row"><select id="chsel" onchange="saveActive(this.value)">${s.channels.map((c) => `<option value="${esc(c.id)}" ${c.id === s.active ? 'selected' : ''}>${esc(c.name)}</option>`).join('') || '<option>(채널 없음)</option>'}</select></div>
+    <label>채널 추가 (관리자센터 1:1 채팅 목록 주소)</label>
+    <div class="row"><input id="chname" placeholder="이름" style="width:140px"><input id="churl" placeholder="https://center-pf.kakao.com/_xxxx/chats" style="flex:1;min-width:260px"><button class="act" onclick="addChannel()">추가</button></div>
+    <div class="meta" id="chmsg"></div></div>
+  <h2>수집 주기</h2><div class="box">
+    <div class="row"><select id="perday">${[0,1,2,3].map((n) => `<option value="${n}" ${s.perDay === n ? 'selected' : ''}>${n === 0 ? '자동 수집 안 함(수동)' : `하루 ${n}회`}</option>`).join('')}</select>
+    ${[0,1,2].map((i) => `<input type="time" class="tm" value="${s.times[i] || ''}">`).join('')}<button class="act" onclick="saveSchedule()">저장</button></div>
+    <div class="meta">하루 최대 3회(수동 실행 포함). 오늘 ${st.runsToday}/3회 사용. 자동 수집은 이 앱이 켜져 있는 동안에만 실행됩니다.</div></div>
+  <h2>로그인 상태</h2><div class="box">
+    <div class="row">${act('probe', '로그인 상태 확인')}${act('login', '다시 로그인', 'pri')}${act('collect', '지금 수집')}<span id="loginmsg" class="meta"></span></div>
+    <div class="meta" style="margin-top:8px">로그인·추가인증은 열리는 브라우저 창에서 직접 합니다. 비밀번호와 인증번호는 이 앱이 보지도 저장하지도 않습니다. 로그인 확인은 하루 6회까지.</div>
+    ${st.lastResult ? `<div class="meta">마지막 결과: ${esc(fmtDT(st.lastResult.at))} · ${st.lastResult.ok ? '성공' : '실패'} · ${esc(st.lastResult.message)}</div>` : ''}
+    ${st.halted ? `<div style="margin-top:10px"><button class="act" onclick="doAction('clear-halt')">이상 접속 중단 해제</button> <span class="meta">관리자센터에서 경고를 직접 확인한 뒤에만 해제하세요.</span></div>` : ''}</div>
+  <h2>화면 구조 점검 · 선택자</h2><div class="box">
+    <div class="row">${act('inspect', '화면 구조 점검')}</div><pre id="inspectout" hidden></pre>
+    <div class="meta">관리자센터 화면 구조에 맞춘 선택자 파일: <code>${esc(selectorsFile)}</code><br>상담 분석(문의 유형·FAQ): ${analysisEnabled ? '켜짐' : '꺼짐 — 파일의 name/preview 선택자를 채우면 켜집니다'}</div></div>
+  <h2>데이터 위치</h2><div class="box meta">모든 데이터는 이 PC의 <code>${esc(dataDir)}</code> 안에만 저장되며 외부 서버로 전송하지 않습니다.</div>`;
+}
+
+const msgs = { ready: '로그인됨 — 채팅 목록 접근 가능', login: '로그인이 풀렸습니다. [다시 로그인]을 눌러 직접 로그인하세요.', twofactor: '추가인증이 필요합니다. [다시 로그인]에서 직접 인증하세요.', anomaly: '이상 접속 경고가 감지되어 중단되었습니다.', unknown: '상태를 확인하지 못했습니다(선택자/주소 확인)' };
+async function doAction(n) {
+  const m = $('#loginmsg'); if (m) m.textContent = '실행 중…';
+  try {
+    const r = await api('/api/actions/' + n, { method: 'POST', body: {} });
+    if (n === 'probe') { if (m) m.textContent = msgs[r.state]; }
+    else if (n === 'inspect') { const o = $('#inspectout'); o.hidden = false; o.textContent = r.count ? `row 일치 ${r.count}개. 첫 행 구조:\n${r.tree}` : 'row 선택자와 일치하는 요소가 없습니다. 선택자 파일을 수정하세요.'; }
+    else if (m) m.textContent = n === 'clear-halt' ? '중단 해제됨' : '시작됨 — 진행 상황은 상단에 표시됩니다';
+  } catch (e) { if (m) m.textContent = '실패: ' + e.message; }
+  setTimeout(render, 1500);
+}
+async function addChannel() {
+  const s = (await api('/api/settings')).settings, name = $('#chname').value || '채널', url = $('#churl').value.trim();
+  try { await api('/api/settings', { method: 'PUT', body: { channels: [...s.channels, { id: 'ch' + Date.now(), name, url }] } }); render(); } catch (e) { $('#chmsg').textContent = e.message; }
+}
+async function saveActive(v) { await api('/api/settings', { method: 'PUT', body: { active: v } }); }
+async function saveSchedule() {
+  const times = [...document.querySelectorAll('.tm')].map((i) => i.value).filter(Boolean);
+  try { await api('/api/settings', { method: 'PUT', body: { perDay: +$('#perday').value, times } }); render(); } catch (e) { alert(e.message); }
+}
+async function render() {
+  try { await banners(); await { dash: renderDash, stats: renderStats, analysis: renderAnalysis, settings: renderSettings }[view](); } catch (e) { $('#v-' + view).innerHTML = `<div class="empty">불러오기 실패: ${esc(e.message)}</div>`; }
+}
+render(); setInterval(() => { if (view !== 'settings') render(); else banners(); }, 30000);
 </script>
 </body>
 </html>

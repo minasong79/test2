@@ -1,19 +1,51 @@
 {
   "name": "kakao-channel-dashboard",
   "version": "1.0.0",
-  "description": "카카오톡 채널 관리자센터 1:1 채팅 고객응대 현황판 (읽기 전용)",
+  "description": "카카오톡 채널 관리자센터 고객응대 현황판 (읽기 전용 · 데이터는 이 PC에만 저장)",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node src/server.js",
-    "login": "node --env-file-if-exists=.env src/collector/login.js",
-    "collect": "node --env-file-if-exists=.env src/collector/collect.js",
-    "inspect": "node --env-file-if-exists=.env src/collector/inspect.js",
+    "app": "electron .",
+    "dist:win": "electron-builder --win dir --x64 && makensis installer/installer.nsi",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "express": "^4.21.0",
-    "playwright": "^1.49.0"
+    "playwright-core": "^1.66.1"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "main": "electron/main.js",
+  "author": "channel-board",
+  "build": {
+    "appId": "local.channelboard.app",
+    "productName": "KakaoChannelBoard",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**",
+      "src/**",
+      "web/**",
+      "config/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    }
   }
 }

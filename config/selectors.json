@@ -1,13 +1,40 @@
 {
-  "_notice": "아래 선택자는 '추정값'입니다. 카카오 관리자센터 화면 구조는 비공개라 실제 채널에서 `npm run inspect` 로 구조를 확인하고 이 파일을 맞춰야 합니다. README의 '선택자 보정' 참고.",
-  "loginUrlPatterns": ["accounts\\.kakao\\.com", "/login"],
-  "twoFactorUrlPatterns": ["/twofactor", "/2fa", "auth/verify", "tiara\\.kakao.*verify"],
-  "twoFactorTextPatterns": ["추가\\s*인증", "2단계\\s*인증", "인증번호", "카카오톡으로\\s*인증", "본인\\s*확인"],
+  "_notice": "아래 선택자는 '추정값'입니다. 카카오 관리자센터 화면 구조는 비공개라 앱의 [설정 > 화면 구조 점검]으로 구조를 확인하고 이 파일을 맞춰야 합니다. name/preview 는 비워두면 상담 분석(문의 유형·FAQ)이 꺼지고 집계만 동작합니다.",
+  "loginUrlPatterns": [
+    "accounts\\.kakao\\.com",
+    "/login"
+  ],
+  "twoFactorUrlPatterns": [
+    "/twofactor",
+    "/2fa",
+    "auth/verify",
+    "tiara\\.kakao.*verify"
+  ],
+  "twoFactorTextPatterns": [
+    "추가\\s*인증",
+    "2단계\\s*인증",
+    "인증번호",
+    "카카오톡으로\\s*인증",
+    "본인\\s*확인"
+  ],
+  "anomalyTextPatterns": [
+    "비정상적인\\s*(접근|접속|활동)",
+    "이상\\s*(접속|접근|활동)",
+    "자동화\\s*(도구|프로그램|된)",
+    "과도한\\s*요청",
+    "일시적으로\\s*(접근|이용)[^.]{0,10}(제한|차단)",
+    "로봇이\\s*아닙니다",
+    "captcha|캡차",
+    "계정이?\\s*(보호|잠금|잠겼)",
+    "보안\\s*문자"
+  ],
   "listContainer": "ul.list_chat",
   "row": "ul.list_chat > li",
   "time": ".txt_time",
   "status": ".txt_status",
   "unread": ".badge_unread",
+  "name": null,
+  "preview": null,
   "rowId": "a",
   "rowIdAttr": "href",
   "scrollContainer": null,

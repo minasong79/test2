@@ -3,7 +3,7 @@ import http from 'node:http';
 
 export const MOCK_CONFIG = {
   loginUrlPatterns: ['/login'], twoFactorUrlPatterns: ['/twofactor'], twoFactorTextPatterns: ['추가\\s*인증'],
-  listContainer: '#list', row: '#list > li', time: '.t', status: '.s', unread: '.u', rowId: 'a', rowIdAttr: 'href',
+  anomalyTextPatterns: ['비정상적인\\s*접속'], listContainer: '#list', row: '#list > li', time: '.t', status: '.s', unread: '.u', name: '.n', preview: '.p', rowId: 'a', rowIdAttr: 'href',
   scrollContainer: null, nextButton: null, settleMs: 300, maxRounds: 300,
   statusRules: { unanswered: '미답변', answered: '답변완료', done: '^완료$' },
   pageCounts: { total: '#c-total', unanswered: '#c-un', answered: '#c-an', done: '#c-done', unread: '#c-unread' },
@@ -13,7 +13,7 @@ export const MOCK_CONFIG = {
 export function startMock({ rows, mode = 'scroll', state = { auth: 'ok' }, wrongCount = false }) {
   const PAGE = 30;
   const html = (body) => `<!doctype html><meta charset=utf-8><body>${body}`;
-  const rowHtml = (r, i) => `<li><a href="/chat/${i}">고객${i}-비공개</a><span class=t>${r.time}</span><span class=s>${r.status}</span>${r.unread ? '<i class=u></i>' : ''}</li>`;
+  const rowHtml = (r, i) => `<li><a href="/chat/${i}"><b class=n>${r.name || '고객' + i}</b><span class=p>${r.text || ''}</span></a><span class=t>${r.time}</span><span class=s>${r.status}</span>${r.unread ? '<i class=u></i>' : ''}</li>`;
   const counts = () => {
     const c = { total: rows.length, unanswered: 0, answered: 0, done: 0, unread: 0 };
     rows.forEach((r) => { if (r.status === '미답변') c.unanswered++; if (r.status === '답변완료') c.answered++; if (r.status === '완료') c.done++; if (r.unread) c.unread++; });
@@ -25,6 +25,7 @@ export function startMock({ rows, mode = 'scroll', state = { auth: 'ok' }, wrong
     res.setHeader('content-type', 'text/html; charset=utf-8');
     if (state.auth === 'login' && u.pathname === '/chats') { res.statusCode = 302; res.setHeader('location', '/login'); return res.end(); }
     if (state.auth === 'twofactor' && u.pathname === '/chats') { res.statusCode = 302; res.setHeader('location', '/twofactor'); return res.end(); }
+    if (state.auth === 'anomaly' && u.pathname === '/chats') return res.end(html('<h1>비정상적인 접속이 감지되었습니다</h1>'));
     if (u.pathname === '/login') return res.end(html('<h1>로그인</h1>'));
     if (u.pathname === '/twofactor') return res.end(html('<meta http-equiv=refresh content=1;url=/chats><h1>추가 인증이 필요합니다</h1>'));
     if (u.pathname === '/chats') {
@@ -41,7 +42,7 @@ export function startMock({ rows, mode = 'scroll', state = { auth: 'ok' }, wrong
       return res.end(html(`${head}<ul id=list></ul><div id=sp style="height:3000px"></div><script>
         const rows=${JSON.stringify(rows)}; let n=0; const list=document.getElementById('list'),sp=document.getElementById('sp');
         function more(){ if(n>=rows.length || scrollY+innerHeight<document.documentElement.scrollHeight-400) return; for(let i=n;i<Math.min(n+${PAGE},rows.length);i++){const li=document.createElement('li');
-          li.innerHTML='<a href="/chat/'+i+'">고객'+i+'-비공개</a><span class=t>'+rows[i].time+'</span><span class=s>'+rows[i].status+'</span>'+(rows[i].unread?'<i class=u></i>':'');list.appendChild(li);}
+          li.innerHTML='<a href="/chat/'+i+'"><b class=n>'+(rows[i].name||'고객'+i)+'</b><span class=p>'+(rows[i].text||'')+'</span></a><span class=t>'+rows[i].time+'</span><span class=s>'+rows[i].status+'</span>'+(rows[i].unread?'<i class=u></i>':'');list.appendChild(li);}
           n=Math.min(n+${PAGE},rows.length); while(list.children.length>70) list.removeChild(list.firstChild); sp.style.height=(sp.offsetHeight+1500)+'px'; }
         more(); window.addEventListener('scroll',more);
       </script>`));
