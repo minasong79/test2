@@ -16,10 +16,10 @@ export function createApp({ dataDir = process.env.DATA_DIR || 'data', ingestToke
   app.get('/healthz', (_req, res) => res.json({ ok: true }));
 
   // 수집기 → 현황판 전송 (읽기 전용 대시보드에 쓰는 유일한 경로, 토큰 필요)
-  app.post('/api/ingest', express.json({ limit: '2mb' }), async (req, res) => {
+  app.post('/api/ingest', express.json({ limit: '2mb' }), (req, res) => {
     const m = /^Bearer (.+)$/.exec(req.get('authorization') || '');
     if (!ingestToken || !m || !safeEq(m[1], ingestToken)) return res.status(401).json({ error: 'unauthorized' });
-    try { await store.upsert(req.body); res.json({ ok: true }); } catch (e) { res.status(400).json({ error: e.message }); }
+    try { store.upsert(req.body); res.json({ ok: true }); } catch (e) { res.status(400).json({ error: e.message }); }
   });
 
   // 현황판 조회: DASH_USER/DASH_PASS 가 설정되면 Basic 인증
@@ -30,10 +30,8 @@ export function createApp({ dataDir = process.env.DATA_DIR || 'data', ingestToke
     if (m && safeEq(u, user) && safeEq(p ?? '', pass)) return next();
     res.set('WWW-Authenticate', 'Basic realm="dashboard"').status(401).send('인증이 필요합니다');
   });
-  app.get('/api/summary', async (_req, res) => {
-    try { res.set('Cache-Control', 'no-store').json(await store.summary()); } catch (e) { res.status(500).json({ error: 'storage error' }); }
-  });
-  app.use(express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'web')));
+  app.get('/api/summary', (_req, res) => res.set('Cache-Control', 'no-store').json(store.summary()));
+  app.use(express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public')));
   return app;
 }
 

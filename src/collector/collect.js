@@ -56,7 +56,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const entry = await collect({ url, cfg, headed: process.env.HEADED === '1', interactive: process.env.HEADED === '1' });
     const store = createStore(process.env.DATA_DIR || 'data');
-    await store.upsert(entry);
+    store.upsert(entry);
     printSummary(entry);
     await push(entry);
   } catch (e) {

@@ -7,7 +7,6 @@ import { parseKakaoTime } from '../src/lib/time.js';
 import { aggregate, reconcile } from '../src/lib/aggregate.js';
 import { createStore } from '../src/lib/store.js';
 import { createApp } from '../src/server.js';
-import http from 'node:http';
 
 const NOW = new Date('2026-12-20T06:30:00Z'); // KST 15:30
 const kst = (iso) => new Date(new Date(iso).getTime() + 9 * 3600e3).toISOString().slice(0, 16);
@@ -52,19 +51,19 @@ test('대조', () => {
   assert.equal(reconcile(c, {}).ok, false);
 });
 
-test('저장소: 허용되지 않은 필드는 버려진다 / 전일 비교', async () => {
+test('저장소: 허용되지 않은 필드는 버려진다 / 전일 비교', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kd-'));
   const s = createStore(dir);
   const base = (date, un) => ({
     date, collectedAt: `${date}T01:00:00Z`, counts: { total: 10, unread: 1, unanswered: un, answered: 5, done: 2, unknown: 0 },
     unansweredList: [{ lastMessageAt: `${date}T00:00:00Z`, approx: false, status: 'unanswered', unread: true, customerName: '홍길동', text: '비밀' }],
   });
-  await s.upsert(base('2026-12-19', 3)); await s.upsert(base('2026-12-20', 5));
+  s.upsert(base('2026-12-19', 3)); s.upsert(base('2026-12-20', 5));
   const raw = fs.readFileSync(s.file, 'utf8');
   assert.ok(!raw.includes('홍길동') && !raw.includes('비밀'));
-  const sum = await s.summary();
+  const sum = s.summary();
   assert.equal(sum.latest.counts.unanswered - sum.previous.counts.unanswered, 2);
-  await assert.rejects(s.upsert({ ...base('2026-12-20', 1), counts: { total: 'x' } }));
+  assert.throws(() => s.upsert({ ...base('2026-12-20', 1), counts: { total: 'x' } }));
 });
 
 test('서버: 토큰 없는 전송 거부, 인증 후 조회', async () => {
@@ -78,33 +77,5 @@ test('서버: 토큰 없는 전송 거부, 인증 후 조회', async () => {
   assert.equal((await fetch(base + '/api/summary')).status, 401);
   const ok = await fetch(base + '/api/summary', { headers: { authorization: 'Basic ' + Buffer.from('u:p').toString('base64') } });
   assert.equal((await ok.json()).latest.counts.unanswered, 1);
-  srv.close();
-});
-
-test('Redis(Upstash REST) 저장소: 가짜 서버로 저장·조회·전일 비교', async () => {
-  const kv = new Map(), hs = new Map();
-  const srv = http.createServer((req, res) => {
-    let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
-      if (req.headers.authorization !== 'Bearer T' || req.url !== '/pipeline') { res.statusCode = 401; return res.end('{}'); }
-      const out = JSON.parse(b).map(([cmd, k, ...a]) => {
-        if (cmd === 'SET') { kv.set(k, a[0]); return { result: 'OK' }; }
-        if (cmd === 'GET') return { result: kv.get(k) ?? null };
-        if (cmd === 'HSET') { hs.set(a[0], a[1]); return { result: 1 }; }
-        if (cmd === 'HGETALL') return { result: [...hs].flat() };
-        if (cmd === 'HDEL') { a.forEach((d) => hs.delete(d)); return { result: a.length }; }
-        return { error: 'unknown ' + cmd };
-      });
-      res.end(JSON.stringify(out));
-    });
-  }).listen(0);
-  const s = createStore('unused', { UPSTASH_REDIS_REST_URL: `http://127.0.0.1:${srv.address().port}`, UPSTASH_REDIS_REST_TOKEN: 'T' });
-  assert.equal(s.kind, 'redis');
-  const mk = (date, un) => ({ date, collectedAt: `${date}T01:00:00Z`, counts: { total: 9, unread: 0, unanswered: un, answered: 3, done: 1, unknown: 0 }, unansweredList: [{ lastMessageAt: null, status: 'unanswered', name: '홍길동' }] });
-  await s.upsert(mk('2026-12-19', 2)); await s.upsert(mk('2026-12-20', 6)); await s.upsert(mk('2026-12-20', 7));
-  const sum = await s.summary();
-  assert.equal(sum.latest.counts.unanswered, 7);
-  assert.equal(sum.previous.counts.unanswered, 2);
-  assert.deepEqual(sum.history.map((h) => h.date), ['2026-12-19', '2026-12-20']);
-  assert.ok(![...kv.values()].join('').includes('홍길동'));
   srv.close();
 });

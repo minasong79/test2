@@ -75,18 +75,6 @@ cp .env.example .env                # KAKAO_CENTER_URL 을 본인 채널 주소�
 3. Railway Volume을 `/data` 에 마운트 (없으면 재배포 때 기록이 사라져 "어제 대비"가 깨집니다).
 4. 수집 PC의 `.env` 에 `DASHBOARD_URL=https://<앱>.up.railway.app`, `INGEST_TOKEN=<같은 값>` 을 넣으면 `npm run collect` 마다 집계 결과가 전송됩니다.
 
-## Vercel 배포 (Railway 대신)
-
-Vercel은 디스크가 임시이므로 기록 저장소로 **Upstash Redis** 가 필요합니다. 코드는 환경변수가 있으면 자동으로 Redis, 없으면 파일에 저장합니다.
-
-1. Vercel에서 저장소 import (`vercel.json`, `api/index.js` 포함). Framework Preset은 Other.
-2. Vercel Marketplace에서 Upstash Redis를 연결하면 `KV_REST_API_URL`/`KV_REST_API_TOKEN` 이 자동 주입됩니다(직접 `UPSTASH_REDIS_REST_URL`/`_TOKEN` 을 넣어도 됨).
-3. Environment Variables: `INGEST_TOKEN`, `DASH_USER`, `DASH_PASS` (Basic 인증, 필수). `DATA_DIR`·볼륨은 불필요.
-4. 수집 PC `.env` 의 `DASHBOARD_URL` 을 Vercel 주소로 설정.
-
-모든 요청이 Express 함수로 들어가므로(정적 파일도 `web/` 를 함수가 서빙) 조회 인증이 화면에도 적용됩니다.
-Redis 저장소는 가짜 Upstash 서버로 테스트했고, 실제 Vercel/Upstash 배포는 아직 검증하지 못했습니다.
-
 ## 테스트
 
 ```bash
