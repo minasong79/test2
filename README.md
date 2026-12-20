@@ -14,14 +14,14 @@
 
 ## 설치 (Windows 10/11 64bit)
 
-1. `KakaoChannelBoard-Setup-1.0.0.exe` 실행 → 설치 위치 선택 → 설치 (관리자 권한 불필요, 사용자별 설치)
+1. `KakaoChannelBoard-Setup-1.0.1.exe` 실행 → 설치 위치 선택 → 설치 (관리자 권한 불필요, 사용자별 설치)
 2. PC에 **Microsoft Edge**(Windows 기본 포함) 또는 Chrome이 있어야 합니다. 앱이 이 브라우저로 관리자센터를 엽니다(별도 다운로드 없음).
 3. 서명되지 않은 설치 파일이라 Windows SmartScreen 경고가 뜰 수 있습니다("추가 정보 → 실행").
 4. 제거: 설정 > 앱 > "카카오 채널 현황판". 수집 데이터는 `%APPDATA%\KakaoChannelBoard\data` 에 남으므로, 완전 삭제하려면 이 폴더를 지우세요.
 
 ## 처음 사용 순서
 
-1. **설정 > 채널 추가**: 관리자센터 1:1 채팅 목록 주소(`https://center-pf.kakao.com/_xxxx/chats`)를 이름과 함께 추가하고 선택. (이 주소만 허용됨)
+1. **설정 > 채널 추가**: 채널 주소(`pf.kakao.com/_xxxx`)를 그대로 넣으면 관리자센터 채팅 목록 주소(`https://center-pf.kakao.com/_xxxx/chats`)로 바꿔 저장합니다. 카카오 채널 주소만 허용됩니다.
 2. **설정 > 다시 로그인**: 열리는 브라우저 창에서 카카오 계정으로 **직접** 로그인하고 추가인증(카카오톡/SMS)도 직접 완료. 채팅 목록이 확인되면 세션이 저장되고 창이 닫힙니다.
 3. **선택자 보정(최초 1회, 필수)**: 관리자센터 화면 구조는 비공개라 기본 선택자는 *추정값*입니다.
    **설정 > 화면 구조 점검**을 누르면 첫 행의 태그/클래스 구조(텍스트 제외)가 표시됩니다. 이를 보고 설정 화면에 표시된 `selectors.json` 을 수정하세요.
@@ -62,5 +62,5 @@ npm install
 npm test                 # 단위 + 모의 관리자센터 테스트 (CHROMIUM_PATH=/path/to/chromium 로 브라우저 지정 가능)
 npm start                # 브라우저로 http://127.0.0.1:3000 (DATA_DIR 로 저장 폴더 지정)
 npm run app              # Electron 개발 실행
-npm run dist:win         # Windows 설치 파일 (dist/KakaoChannelBoard-Setup-1.0.0.exe), makensis 필요
+npm run dist:win         # Windows 설치 파일 (dist/KakaoChannelBoard-Setup-1.0.1.exe), makensis 필요
 ```

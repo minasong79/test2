@@ -7,6 +7,21 @@ export const MAX_PROBES_PER_DAY = 6; // 로그인 상태 확인(목록 화면 �
 
 const DEFAULT_SETTINGS = { channels: [], active: null, perDay: 0, times: ['09:00', '13:00', '18:00'], browserChannel: 'msedge' };
 
+/**
+ * 채널 주소를 관리자센터 1:1 채팅 목록 주소로 정규화한다.
+ * 받는 형태: pf.kakao.com/_ID, center-pf.kakao.com/_ID(/...), http/https/스킴 없음, 채널 ID(_ID)만.
+ * 결과: https://center-pf.kakao.com/_ID/chats  (그 외 사이트는 거절 → null)
+ */
+export function normalizeChannelUrl(input) {
+  const raw = String(input || '').trim();
+  if (/^_[A-Za-z0-9]+$/.test(raw)) return `https://center-pf.kakao.com/${raw}/chats`;
+  let u;
+  try { u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw); } catch { return null; }
+  if (!['pf.kakao.com', 'center-pf.kakao.com'].includes(u.hostname.toLowerCase())) return null;
+  const id = u.pathname.split('/').find((seg) => /^_[A-Za-z0-9]+$/.test(seg));
+  return id ? `https://center-pf.kakao.com/${id}/chats` : null;
+}
+
 export function createAppState(dir, { allowAnyUrl = false } = {}) {
   const sf = path.join(dir, 'settings.json'), tf = path.join(dir, 'state.json');
   const st = () => readJson(tf, { runs: [], probes: [], halted: null, lastResult: null });
@@ -25,8 +40,9 @@ export function createAppState(dir, { allowAnyUrl = false } = {}) {
       if (input.channels !== undefined) {
         if (!Array.isArray(input.channels) || input.channels.length > 20) throw new Error('채널 목록이 올바르지 않습니다');
         out.channels = input.channels.map((c, i) => {
-          if (!validUrl(c.url)) throw new Error('채널 주소는 https://center-pf.kakao.com/ 로 시작하는 관리자센터 주소여야 합니다');
-          return { id: String(c.id || 'ch' + i).slice(0, 40), name: String(c.name || '채널').slice(0, 40), url: c.url };
+          const url = allowAnyUrl && validUrl(c.url) ? c.url : normalizeChannelUrl(c.url);
+          if (!url) throw new Error('카카오톡 채널 주소를 넣어 주세요. 예) pf.kakao.com/_abcd 또는 center-pf.kakao.com/_abcd');
+          return { id: String(c.id || 'ch' + i).slice(0, 40), name: String(c.name || '채널').slice(0, 40), url };
         });
       }
       if (input.active !== undefined) out.active = input.active;

@@ -138,8 +138,8 @@ async function renderSettings() {
   <h2>채널</h2><div class="box">
     <label>사용할 채널</label>
     <div class="row"><select id="chsel" onchange="saveActive(this.value)">${s.channels.map((c) => `<option value="${esc(c.id)}" ${c.id === s.active ? 'selected' : ''}>${esc(c.name)}</option>`).join('') || '<option>(채널 없음)</option>'}</select></div>
-    <label>채널 추가 (관리자센터 1:1 채팅 목록 주소)</label>
-    <div class="row"><input id="chname" placeholder="이름" style="width:140px"><input id="churl" placeholder="https://center-pf.kakao.com/_xxxx/chats" style="flex:1;min-width:260px"><button class="act" onclick="addChannel()">추가</button></div>
+    <label>채널 추가 (채널 주소 pf.kakao.com/_xxxx 를 그대로 넣으면 관리자센터 채팅 목록 주소로 바꿔 저장합니다)</label>
+    <div class="row"><input id="chname" placeholder="이름" style="width:140px"><input id="churl" placeholder="채널 주소 (예: pf.kakao.com/_abcd)" style="flex:1;min-width:260px"><button class="act" onclick="addChannel()">추가</button></div>
     <div class="meta" id="chmsg"></div></div>
   <h2>수집 주기</h2><div class="box">
     <div class="row"><select id="perday">${[0,1,2,3].map((n) => `<option value="${n}" ${s.perDay === n ? 'selected' : ''}>${n === 0 ? '자동 수집 안 함(수동)' : `하루 ${n}회`}</option>`).join('')}</select>
@@ -169,7 +169,7 @@ async function doAction(n) {
 }
 async function addChannel() {
   const s = (await api('/api/settings')).settings, name = $('#chname').value || '채널', url = $('#churl').value.trim();
-  try { await api('/api/settings', { method: 'PUT', body: { channels: [...s.channels, { id: 'ch' + Date.now(), name, url }] } }); render(); } catch (e) { $('#chmsg').textContent = e.message; }
+  try { await api('/api/settings', { method: 'PUT', body: { channels: [...s.channels, { id: 'ch' + Date.now(), name, url }] } }); await render(); $('#chmsg').textContent = '추가됨'; } catch (e) { $('#chmsg').textContent = '추가 실패: ' + e.message; $('#chmsg').style.color = '#b91c1c'; }
 }
 async function saveActive(v) { await api('/api/settings', { method: 'PUT', body: { active: v } }); }
 async function saveSchedule() {

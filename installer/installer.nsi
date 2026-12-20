@@ -2,7 +2,7 @@
 Unicode true
 !define APP "KakaoChannelBoard"
 !define TITLE "카카오 채널 현황판"
-!define VER "1.0.0"
+!define VER "1.0.1"
 Name "${TITLE}"
 OutFile "..\dist\${APP}-Setup-${VER}.exe"
 InstallDir "$LOCALAPPDATA\Programs\${APP}"

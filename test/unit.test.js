@@ -9,7 +9,7 @@ import { createStore } from '../src/lib/store.js';
 import { maskPII } from '../src/lib/privacy.js';
 import { analyzeMessage } from '../src/lib/analysis.js';
 import { createLedger } from '../src/lib/ledger.js';
-import { createAppState } from '../src/lib/appstate.js';
+import { createAppState, normalizeChannelUrl } from '../src/lib/appstate.js';
 import { buildStats, buildAnalysis } from '../src/lib/stats.js';
 import { createApp, listen } from '../src/server.js';
 import http from 'node:http';
@@ -132,6 +132,11 @@ test('설정: 카카오 관리자센터 주소만 허용', () => {
   assert.throws(() => a.saveSettings({ perDay: 5 }));
   const s = a.saveSettings({ channels: [{ id: 'c1', name: '내 채널', url: 'https://center-pf.kakao.com/_abc/chats' }], perDay: 2 });
   assert.equal(s.active, 'c1');
+  const want = 'https://center-pf.kakao.com/_LxadXj/chats';
+  for (const x of ['http://pf.kakao.com/_LxadXj', 'pf.kakao.com/_LxadXj', 'http://center-pf.kakao.com/_LxadXj', 'https://center-pf.kakao.com/_LxadXj/chats', 'https://center-pf.kakao.com/_LxadXj/dashboard', '_LxadXj', ' https://pf.kakao.com/_LxadXj/chat '])
+    assert.equal(normalizeChannelUrl(x), want, x);
+  for (const x of ['https://evil.example/_LxadXj', 'https://pf.kakao.com.evil.io/_LxadXj', 'https://pf.kakao.com/', 'hello']) assert.equal(normalizeChannelUrl(x), null, x);
+  assert.equal(a.saveSettings({ channels: [{ id: 'c2', name: 'x', url: 'http://pf.kakao.com/_LxadXj' }] }).channels[0].url, want);
 });
 
 test('서버: 로컬 전용 보호(Host/Origin), 설정 API, 외부 리소스 차단 CSP', async () => {
