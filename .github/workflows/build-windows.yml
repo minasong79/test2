@@ -1,0 +1,31 @@
+name: Windows 설치 파일 빌드
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/bold-fermi-76aoh7]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx electron-builder --win dir --x64
+      - name: 설치 파일 만들기 (NSIS)
+        shell: pwsh
+        run: |
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress; $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
+          Push-Location installer
+          & $nsis installer.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KakaoChannelBoard-Setup
+          path: dist/KakaoChannelBoard-Setup-*.exe
+          retention-days: 30
