@@ -37,9 +37,13 @@ export function createApp({ dataDir = process.env.DATA_DIR || 'data', ingestToke
   return app;
 }
 
+// Vercel 이 src/server.js 를 진입점으로 자동 감지해도 동작하도록 앱을 기본 export 한다
+const app = createApp();
+export default app;
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const port = process.env.PORT || 3000;
   if (!process.env.DASH_USER) console.warn('경고: DASH_USER/DASH_PASS 가 없어 현황판이 인증 없이 공개됩니다.');
   if (!process.env.INGEST_TOKEN) console.warn('경고: INGEST_TOKEN 이 없어 /api/ingest 가 비활성화됩니다.');
-  createApp().listen(port, () => console.log(`dashboard on :${port}`));
+  app.listen(port, () => console.log(`dashboard on :${port}`));
 }
